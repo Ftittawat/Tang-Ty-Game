@@ -185,3 +185,25 @@ export const SparklesIcon = (p: IconProps) => (
     <path d="M18.5 3v3M17 4.5h3M18.5 17v3M17 18.5h3" />
   </Icon>
 );
+
+export const ExpandIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M14.5 4.5h5v5M9.5 19.5h-5v-5M19.5 4.5l-6 6M4.5 19.5l6-6" /></Icon>
+);
+
+export const ShrinkIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M19.5 9.5h-5v-5M4.5 14.5h5v5M14.5 9.5l6-6M9.5 14.5l-6 6" /></Icon>
+);
+
+export const ScoreboardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2.5" y="5" width="19" height="14" rx="3.5" />
+    <path d="M12 5v14M6.5 10.5l1.5-1v5M15.5 10h2.5l-2 2.2a1.6 1.6 0 1 1-1 2.6" />
+  </Icon>
+);
+
+export const RemoteIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="7" y="2.5" width="10" height="19" rx="3" />
+    <path d="M12 6.5v3M10.5 8h3M10.5 14h3M10.5 17h3" />
+  </Icon>
+);

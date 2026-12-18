@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sessionFromHeaders } from "@/lib/auth";
 
 /** The games themselves: open to anyone, no sign-in. */
-const PUBLIC_PATHS = ["/", "/bingo"];
+const PUBLIC_PREFIXES = ["/bingo", "/score", "/api/score"];
+const isPublic = (path: string) => path === "/" || PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 
 /**
  * Games are public; everything else (the back office) needs a signed-in Google account,
@@ -10,7 +11,7 @@ const PUBLIC_PATHS = ["/", "/bingo"];
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
+  if (isPublic(pathname)) return NextResponse.next();
   if (await sessionFromHeaders(request.headers)) return NextResponse.next();
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
