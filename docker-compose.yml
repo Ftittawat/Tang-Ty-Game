@@ -1,0 +1,54 @@
+# Fixed project name, so it never shares a compose project (or its volumes) with tangty-go.
+name: tangty-game
+
+services:
+  tangty-game:
+    image: tangty-game:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tangty-game
+    restart: unless-stopped
+
+    # Values come from the Jenkins environment (credentials()) at `docker compose up` time.
+    environment:
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      ADMIN_EMAILS: ${ADMIN_EMAILS}
+      DATA_DIR: /data
+      TZ: Asia/Bangkok
+      NODE_ENV: production
+
+    # Point the existing Cloudflare Tunnel's public hostname at this port.
+    ports:
+      - "3300:3300"
+
+    # Named volume: survives redeploys and the Jenkins workspace clean (git clean -fdx).
+    volumes:
+      - tangty-game-data:/data
+
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "1.0"
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # /bingo is public (excluded from the auth proxy).
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3300/bingo"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  tangty-game-data:
+    driver: local
