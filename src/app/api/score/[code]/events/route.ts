@@ -24,13 +24,23 @@ export async function GET(req: Request, ctx: RouteContext<"/api/score/[code]/eve
         }
       };
       // Subscribe first, then send the snapshot, so no change can slip in between.
-      const unsubscribe = subscribe(code, (e) => write(`data: ${JSON.stringify(e)}\n\n`));
+      const unsubscribe = subscribe(code, (e) => {
+        write(`data: ${JSON.stringify(e)}\n\n`);
+        // Closed room: nothing more will come, so end the stream (the page stops reconnecting).
+        if (e.closed) {
+          stop();
+          try {
+            controller.close();
+          } catch {}
+        }
+      });
       const heartbeat = setInterval(() => write(": ping\n\n"), HEARTBEAT_MS);
       stop = () => {
         unsubscribe();
         clearInterval(heartbeat);
       };
-      write(`retry: 1000\ndata: ${JSON.stringify(getRoom(code))}\n\n`);
+      const room = getRoom(code);
+      write(`retry: 1000\ndata: ${JSON.stringify(room ?? { code, closed: true })}\n\n`);
       req.signal.addEventListener("abort", () => {
         stop();
         try {

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Confirm } from "@/components/confirm";
 import { ChevronLeftIcon } from "@/components/icons";
 import { Modal } from "@/components/modal";
-import { LiveDot } from "@/components/score-display";
+import { LiveDot, RoomClosed } from "@/components/score-display";
 import { dangerBtn, ghostBtn, inputCls, surfaceCls } from "@/components/ui";
 import { useScoreStream, useWakeLock } from "@/components/use-score";
 import { DELTA_MAX, formatRoomCode, TEAMS, type ScoreEvent, type ScoreState, type Team } from "@/lib/score";
@@ -43,8 +43,8 @@ function useRemote(initial: ScoreState) {
   }, []);
 
   // The stream often brings our own change before the HTTP reply does: drop the tap then, not later.
-  const onEvent = useCallback((e: ScoreEvent) => e.opId && settle(e.opId), [settle]);
-  const { state, connected, accept } = useScoreStream(initial, onEvent);
+  const onEvent = useCallback((e: ScoreEvent) => !e.closed && e.opId && settle(e.opId), [settle]);
+  const { state, connected, closed, accept } = useScoreStream(initial, onEvent);
   const code = initial.code;
 
   /** Sends what's queued, one request at a time, until nothing is left. Only one runs at once. */
@@ -108,6 +108,7 @@ function useRemote(initial: ScoreState) {
   return {
     score: project(state, pending),
     connected,
+    closed,
     error,
     add: (team: Team, delta: number) => push({ kind: "add", team, delta }),
     reset: () => push({ kind: "reset" }),
@@ -161,9 +162,11 @@ function TeamCard({ team, score, add }: { team: Team; score: number; add: (team:
 
 /** The phone in someone's hand: big buttons, the number changes the moment it's tapped. */
 export function ScoreRemote({ initial }: { initial: ScoreState }) {
-  const { score, connected, error, add, reset } = useRemote(initial);
+  const { score, connected, closed, error, add, reset } = useRemote(initial);
   const [confirming, setConfirming] = useState(false);
   useWakeLock();
+
+  if (closed) return <RoomClosed code={initial.code} className={`${surfaceCls} mx-auto mt-8 max-w-md`} />;
 
   return (
     <div className="mx-auto max-w-md space-y-4">

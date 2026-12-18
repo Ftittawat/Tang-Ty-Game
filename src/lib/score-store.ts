@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { ROOM_CODE_LENGTH, type ScoreEvent, type ScoreOp, type ScoreState } from "@/lib/score";
 
 /** Rooms nobody touched for this long are removed when a new room is made. */
-const ROOM_TTL_DAYS = 7;
+const ROOM_TTL_DAYS = 1;
 
 let ready: Database.Database | undefined;
 
@@ -62,6 +62,13 @@ export function applyOp(code: string, op: ScoreOp): ScoreState | undefined {
     .get({ code, delta: op.action === "add" ? op.delta : 0 }) as ScoreState | undefined;
   if (state) events.emit(code, { ...state, opId: op.opId || undefined } satisfies ScoreEvent);
   return state;
+}
+
+/** "ปิดห้อง" on the big screen: the room and its score are gone, and every open page is told so. */
+export function deleteRoom(code: string) {
+  const deleted = scoreDb().prepare("DELETE FROM score_rooms WHERE code = ?").run(code).changes > 0;
+  if (deleted) events.emit(code, { code, closed: true } satisfies ScoreEvent);
+  return deleted;
 }
 
 export function subscribe(code: string, listener: (e: ScoreEvent) => void) {

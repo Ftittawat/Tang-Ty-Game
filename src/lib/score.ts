@@ -9,8 +9,8 @@ export const TEAMS: Record<Team, { name: string; text: string; bg: string; ring:
 
 export type ScoreState = { code: string; a: number; b: number; version: number };
 
-/** What the stream sends: the new state, and which remote request caused it. */
-export type ScoreEvent = ScoreState & { opId?: string };
+/** What the stream sends: the new state and which remote request caused it, or that the room was closed. */
+export type ScoreEvent = (ScoreState & { opId?: string; closed?: undefined }) | { code: string; closed: true };
 
 export type ScoreOp =
   | { action: "add"; team: Team; delta: number; opId: string }
@@ -20,6 +20,9 @@ export type ScoreOp =
 export const DELTA_MAX = 9999;
 
 export const ROOM_CODE_LENGTH = 6;
+
+/** localStorage: the room this computer last showed, for "กลับห้องเดิม" on /score. */
+export const LAST_ROOM_KEY = "tangty-game:score-room";
 
 /** Accepts "123456", "123 456", "123-456" → "123456" (or null). */
 export function normalizeRoomCode(raw: string) {

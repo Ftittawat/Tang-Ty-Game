@@ -1,10 +1,32 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { RemoteIcon, ScoreboardIcon } from "@/components/icons";
-import { inputCls, primaryBtn, surfaceCls } from "@/components/ui";
-import { normalizeRoomCode } from "@/lib/score";
+import { ghostBtn, inputCls, primaryBtn, surfaceCls } from "@/components/ui";
+import { formatRoomCode, LAST_ROOM_KEY, normalizeRoomCode } from "@/lib/score";
+
+/** The room this computer last showed, if it still exists (checked with the server). */
+function useLastRoom() {
+  const [code, setCode] = useState<string | null>(null);
+  useEffect(() => {
+    const saved = normalizeRoomCode(localStorage.getItem(LAST_ROOM_KEY) ?? "");
+    if (!saved) return;
+    let cancelled = false;
+    fetch(`/api/score/${saved}`, { cache: "no-store" })
+      .then((res) => {
+        if (cancelled) return;
+        if (res.ok) setCode(saved);
+        else if (res.status === 404) localStorage.removeItem(LAST_ROOM_KEY);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return code;
+}
 
 /** Pick a role: the computer opens a new room, phones join it with the code shown there. */
 export function ScoreLobby() {
@@ -13,6 +35,7 @@ export function ScoreLobby() {
   const [joining, setJoining] = useState(false);
   const [raw, setRaw] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const lastRoom = useLastRoom();
 
   const create = async () => {
     setCreating(true);
@@ -75,7 +98,12 @@ export function ScoreLobby() {
             <p className="text-sm text-slate-500">บนคอมหรือจอใหญ่ จะได้รหัสห้องไว้ให้รีโมตเข้า</p>
           </div>
         </div>
-        <button type="button" onClick={create} disabled={creating} className={`${primaryBtn} w-full py-2.5`}>
+        {lastRoom && (
+          <Link href={`/score/${lastRoom}/display`} className={`${primaryBtn} w-full py-2.5`}>
+            กลับห้องเดิม <span className="font-bold tracking-wider tabular-nums">{formatRoomCode(lastRoom)}</span>
+          </Link>
+        )}
+        <button type="button" onClick={create} disabled={creating} className={`${lastRoom ? ghostBtn : primaryBtn} w-full py-2.5`}>
           {creating ? "กำลังสร้างห้อง…" : "สร้างห้องใหม่"}
         </button>
       </section>

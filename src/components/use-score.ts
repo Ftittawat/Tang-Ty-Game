@@ -14,6 +14,8 @@ export function useScoreStream(initial: ScoreState, onEvent?: (e: ScoreEvent) =>
   const { code } = initial;
   const [state, setState] = useState(initial);
   const [connected, setConnected] = useState(false);
+  /** The room was closed (or expired): stop listening and let the page say so. */
+  const [closed, setClosed] = useState(false);
   const onEventRef = useRef(onEvent);
   useEffect(() => {
     onEventRef.current = onEvent;
@@ -25,8 +27,26 @@ export function useScoreStream(initial: ScoreState, onEvent?: (e: ScoreEvent) =>
   useEffect(() => {
     let es: EventSource | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let done = false;
+
+    const finish = () => {
+      done = true;
+      clearTimeout(timer);
+      es?.close();
+      setConnected(false);
+      setClosed(true);
+    };
+
+    /** A stream the server refused: a gone room answers 404, anything else is worth another try. */
+    const retry = async () => {
+      const res = await fetch(`/api/score/${code}`, { cache: "no-store" }).catch(() => null);
+      if (done) return;
+      if (res?.status === 404) finish();
+      else timer = setTimeout(open, RECONNECT_MS);
+    };
 
     const open = () => {
+      if (done) return;
       clearTimeout(timer);
       es?.close();
       const source = new EventSource(`/api/score/${code}/events`);
@@ -34,6 +54,7 @@ export function useScoreStream(initial: ScoreState, onEvent?: (e: ScoreEvent) =>
       source.onopen = () => setConnected(true);
       source.onmessage = (m) => {
         const e = JSON.parse(m.data) as ScoreEvent;
+        if (e.closed) return finish();
         setConnected(true);
         // A reset sends the room back to 0 but its version still goes up, so this ordering holds.
         setState((cur) => (e.version >= cur.version ? { code: e.code, a: e.a, b: e.b, version: e.version } : cur));
@@ -42,7 +63,7 @@ export function useScoreStream(initial: ScoreState, onEvent?: (e: ScoreEvent) =>
       source.onerror = () => {
         setConnected(false);
         // EventSource retries a dropped connection itself; only a refused one (CLOSED) needs a new one.
-        if (source.readyState === EventSource.CLOSED) timer = setTimeout(open, RECONNECT_MS);
+        if (source.readyState === EventSource.CLOSED && !done) void retry();
       };
     };
 
@@ -54,13 +75,14 @@ export function useScoreStream(initial: ScoreState, onEvent?: (e: ScoreEvent) =>
     open();
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      done = true;
       clearTimeout(timer);
       es?.close();
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [code]);
 
-  return { state, connected, accept };
+  return { state, connected, closed, accept };
 }
 
 /** Keeps the screen on while the page is open (needs https; quietly does nothing elsewhere). */
