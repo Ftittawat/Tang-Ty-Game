@@ -194,6 +194,13 @@ export const ShrinkIcon = (p: IconProps) => (
   <Icon {...p}><path d="M19.5 9.5h-5v-5M4.5 14.5h5v5M14.5 9.5l6-6M9.5 14.5l-6 6" /></Icon>
 );
 
+export const TicketIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 9V7.5A2 2 0 0 1 5 5.5h14a2 2 0 0 1 2 2V9a3 3 0 0 0 0 6v1.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V15a3 3 0 0 0 0-6Z" />
+    <path d="M14.5 9v.01M14.5 12v.01M14.5 15v.01" />
+  </Icon>
+);
+
 export const ScoreboardIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="2.5" y="5" width="19" height="14" rx="3.5" />

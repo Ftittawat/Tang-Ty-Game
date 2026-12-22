@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { ChevronRightIcon, ScoreboardIcon, SparklesIcon } from "@/components/icons";
+import { ChevronRightIcon, ScoreboardIcon, SparklesIcon, TicketIcon } from "@/components/icons";
 import { Logo, surfaceCls } from "@/components/ui";
 
 type Game = { href: string; title: string; description: string; icon: ComponentType<{ className?: string }>; tint: string };
 
 const GAMES: Game[] = [
   { href: "/bingo", title: "สุ่มเลขบิงโก", description: "สุ่มเลข 1–99 พร้อมคำถาม ขึ้นจอตัวใหญ่", icon: SparklesIcon, tint: "bg-sky-600/10 text-sky-600" },
+  { href: "/draw", title: "จับสลาก", description: "สุ่มชื่อทีละคนจากรายชื่อ ไม่ซ้ำ", icon: TicketIcon, tint: "bg-[#34c759]/12 text-[#248a3d]" },
   { href: "/score", title: "นับคะแนน", description: "ทีม A กับทีม B: จอบนคอม รีโมตบนโทรศัพท์", icon: ScoreboardIcon, tint: "bg-[#ff9500]/12 text-[#ff9500]" },
 ];
 

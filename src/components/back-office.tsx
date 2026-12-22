@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/back-office/bingo", label: "บิงโก", match: (p: string) => p.startsWith("/back-office/bingo") },
+  { href: "/back-office/draw", label: "จับสลาก", match: (p: string) => p.startsWith("/back-office/draw") },
 ];
 
 export function BackOfficeNav() {

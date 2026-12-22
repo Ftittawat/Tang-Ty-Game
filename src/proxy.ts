@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sessionFromHeaders } from "@/lib/auth";
 
 /** The games themselves: open to anyone, no sign-in. */
-const PUBLIC_PREFIXES = ["/bingo", "/score", "/api/score"];
+const PUBLIC_PREFIXES = ["/bingo", "/draw", "/score", "/api/score"];
 const isPublic = (path: string) => path === "/" || PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 
 /**
