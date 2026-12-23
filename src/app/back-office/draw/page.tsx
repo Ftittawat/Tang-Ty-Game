@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTitle } from "@/components/app-nav";
 import { DrawManager } from "@/components/draw-manager";
-import { listNames } from "@/lib/draw-store";
+import { listPeople, listTurns } from "@/lib/draw-store";
 import { ownerPage } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "จับสลาก · หลังบ้าน · Tang-Ty Game" };
 
-/** Owner only: the names in the draw, and the reset for a new round. */
+/** Owner only: who is in the draw, their families, and the reset for a new round. */
 export default async function DrawAdminPage() {
   await ownerPage();
   return (
@@ -23,7 +23,7 @@ export default async function DrawAdminPage() {
           </>
         }
       />
-      <DrawManager names={listNames()} />
+      <DrawManager people={listPeople()} turns={listTurns()} />
     </>
   );
 }

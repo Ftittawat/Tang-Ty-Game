@@ -7,7 +7,7 @@ type Game = { href: string; title: string; description: string; icon: ComponentT
 
 const GAMES: Game[] = [
   { href: "/bingo", title: "สุ่มเลขบิงโก", description: "สุ่มเลข 1–99 พร้อมคำถาม ขึ้นจอตัวใหญ่", icon: SparklesIcon, tint: "bg-sky-600/10 text-sky-600" },
-  { href: "/draw", title: "จับสลาก", description: "สุ่มชื่อทีละคนจากรายชื่อ ไม่ซ้ำ", icon: TicketIcon, tint: "bg-[#34c759]/12 text-[#248a3d]" },
+  { href: "/draw", title: "จับสลากของขวัญ", description: "สุ่มว่าใครได้ของขวัญของใคร", icon: TicketIcon, tint: "bg-[#34c759]/12 text-[#248a3d]" },
   { href: "/score", title: "นับคะแนน", description: "ทีม A กับทีม B: จอบนคอม รีโมตบนโทรศัพท์", icon: ScoreboardIcon, tint: "bg-[#ff9500]/12 text-[#ff9500]" },
 ];
 
